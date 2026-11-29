@@ -1,0 +1,48 @@
+name: Compilar APK Mini CS
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar Capacitor e gerar projeto Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Travar tela deitada (Landscape) e Tela Cheia no AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' $MANIFEST
+
+      - name: Compilar APK Debug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Enviar APK pronto para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mini-CS-3D-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
