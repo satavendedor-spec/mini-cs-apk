@@ -1,0 +1,6 @@
+{
+  "appId": "com.satavendedor.minics",
+  "appName": "Mini CS 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
